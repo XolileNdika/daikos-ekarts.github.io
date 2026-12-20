@@ -171,8 +171,13 @@ footer b{color:var(--ink)}
 .bgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);padding-block:40px 80px;align-items:start}
 @media(max-width:900px){.bgrid{grid-template-columns:1fr}}
 .preview{position:sticky;top:86px;background:var(--alt);padding:20px}
-@media(max-width:900px){.preview{position:static}}
+@media(max-width:900px){.preview{position:sticky;top:66px;z-index:6;padding:6px 10px 8px;box-shadow:0 6px 14px #0002}.preview:has(#kart3d:not([hidden])) #kart3d{aspect-ratio:auto;height:min(28vh,250px)}.preview .sum{font-size:14px;margin-top:2px}.preview .sum .muted{display:none}#kart3d .hint{bottom:2px;font-size:12px}}
+@media(max-width:900px){.preview:not(:has(#kart3d:not([hidden]))){position:static}}
 .preview svg{width:100%;height:auto;display:block}
+#kart3d{position:relative;aspect-ratio:4/3;touch-action:pan-y;cursor:grab;user-select:none}
+#kart3d:active{cursor:grabbing}
+#kart3d canvas{display:block;width:100%!important;height:100%!important}
+#kart3d .hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:var(--soft);background:var(--bg);padding:3px 10px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .preview .sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:600}
 .opt{border:0;margin:0 0 26px;padding:0}
 .opt legend{font:italic 400 22px Anton,Impact,sans-serif;margin-bottom:10px;padding:0}
@@ -428,7 +433,8 @@ body[data-page=staff] #staffHome{display:inline-flex}
   </div>
   <div class="wrap bgrid">
     <div class="preview" aria-label="Kart preview">
-      <svg viewBox="0 0 520 300" role="img" aria-label="Preview of your kart">
+      <div id="kart3d" hidden><span class="hint">Drag to turn your kart</span></div>
+      <svg id="kart2d" viewBox="0 0 520 300" role="img" aria-label="Preview of your kart">
         <ellipse cx="260" cy="268" rx="230" ry="12" fill="#0002"/>
         <g id="canopy"><rect x="118" y="38" width="10" height="110" fill="#222"/><rect x="250" y="38" width="10" height="70" fill="#222"/><path d="M96 30h190l-12 16H108z" id="canopyTop" fill="#1747d6"/></g>
         <rect id="w1" x="40" y="196" width="440" height="22" fill="#c8915a"/>
@@ -576,6 +582,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
   const WA = '27664296071';
@@ -804,6 +811,112 @@ body[data-page=staff] #staffHome{display:inline-flex}
   });
 
   /* ---------- kart builder ---------- */
+  /* ---------- 3D kart preview (three.js); falls back to the flat drawing ---------- */
+  const k3 = (() => {
+    const T = window.THREE, host = $('kart3d');
+    if (!T) return null;
+    let renderer;
+    try { renderer = new T.WebGLRenderer({antialias: true, alpha: true}); } catch (e) { return null; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.outputEncoding = T.sRGBEncoding;
+    host.appendChild(renderer.domElement); host.hidden = false; $('kart2d').style.display = 'none';
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 4 / 3, 0.1, 100);
+    cam.position.set(4.1, 2.35, 3.95); cam.lookAt(0, 0.82, 0);
+    scene.add(new T.HemisphereLight(0xffffff, 0x556070, 0.85));
+    const sun = new T.DirectionalLight(0xffffff, 0.95); sun.position.set(3, 6, 4); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3}); scene.add(sun);
+    const ground = new T.Mesh(new T.PlaneGeometry(12, 12), new T.ShadowMaterial({opacity: 0.22}));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+    // wood grain drawn on a canvas, tinted with the chosen finish
+    const woodCache = {};
+    const woodTex = hex => {
+      if (woodCache[hex]) return woodCache[hex];
+      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+      g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 46; i++) {
+        const y = Math.random() * 256, a = 2 + Math.random() * 6, f = 0.01 + Math.random() * 0.03;
+        g.strokeStyle = Math.random() < 0.6 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.10)'; g.lineWidth = 0.6 + Math.random() * 1.8;
+        g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x * f + i) * a); g.stroke();
+      }
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping;
+      return (woodCache[hex] = t);
+    };
+    const numTex = n => {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill();
+      g.lineWidth = 12; g.strokeStyle = '#0b0d12'; g.stroke();
+      g.fillStyle = '#0b0d12'; g.font = 'italic 150px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(n), 128, 136);
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.center.set(0.5, 0.5); t.rotation = Math.PI; return t;
+    };
+    const kart = new T.Group(); scene.add(kart);
+    const std = (color, extra) => new T.MeshStandardMaterial(Object.assign({color, roughness: 0.75, metalness: 0.05}, extra || {}));
+    const rubber = std(0x15171c, {roughness: 0.95}), metal = std(0x9aa3b5, {metalness: 0.6, roughness: 0.35}), dark = std(0x23262d, {metalness: 0.3});
+
+    const build = (c, colors) => {
+      kart.children.slice().forEach(m => { kart.remove(m); m.traverse(o => { if (o.geometry) o.geometry.dispose(); }); });
+      const wood = std(0xffffff, {map: woodTex(colors.wood)}), seat = std(colors.seat, {roughness: 0.6}), trim = std(colors.trim, {roughness: 0.5});
+      const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); m.castShadow = m.receiveShadow = true; kart.add(m); return m; };
+      const box = (w, h, d, mat, x, y, z) => add(new T.BoxGeometry(w, h, d), mat, x, y, z);
+      const racer = c.model === 'Racer', low = racer ? -0.1 : 0;
+      // chassis: two side rails, cross beams and the front foot board
+      [-0.42, 0.42].forEach(z => { box(2.5, 0.12, 0.14, wood, 0, 0.34, z); box(2.5, 0.035, 0.02, trim, 0, 0.34, z + Math.sign(z) * 0.08); });
+      [-1.05, -0.3, 0.45].forEach(x => box(0.14, 0.1, 0.98, wood, x, 0.33, 0));
+      box(0.55, 0.06, 1.05, wood, 0.98, 0.42, 0);
+      box(0.04, 0.045, 1.05, trim, 1.27, 0.42, 0);
+      // seat box, cushion and backrest
+      box(0.8, 0.36 + low, 0.8, wood, -0.6, 0.58 + low / 2, 0);
+      box(0.7, 0.09, 0.7, seat, -0.58, 0.81 + low, 0);
+      box(0.12, 0.85, 0.82, wood, -1.02, 1.02 + low, 0);
+      box(0.06, 0.6, 0.64, seat, -0.94, 1.05 + low, 0);
+      [-0.36, 0.36].forEach(z => box(0.6, 0.1, 0.08, wood, -0.68, 1.0 + low, z));   // arm rests
+      // steering column with a T handle bar
+      const tilt = racer ? 0.85 : 0.55, len = racer ? 0.95 : 1.05, bx = 0.62, by = 0.42;
+      const tx = bx - Math.sin(tilt) * len, ty = by + Math.cos(tilt) * len;
+      add(new T.CylinderGeometry(0.045, 0.045, len, 16), dark, (bx + tx) / 2, (by + ty) / 2, 0, 0, 0, tilt);
+      add(new T.CylinderGeometry(0.035, 0.035, 0.62, 16), dark, tx, ty, 0, Math.PI / 2, 0, 0);
+      [-0.27, 0.27].forEach(z => add(new T.CylinderGeometry(0.045, 0.045, 0.14, 16), rubber, tx, ty, z, Math.PI / 2, 0, 0));
+      // wheels
+      [[0.95, 0.56], [0.95, -0.56], [-0.95, 0.56], [-0.95, -0.56]].forEach(([x, z]) => {
+        add(new T.CylinderGeometry(0.23, 0.23, 0.15, 28), rubber, x, 0.23, z, Math.PI / 2, 0, 0);
+        add(new T.CylinderGeometry(0.11, 0.11, 0.16, 20), metal, x, 0.23, z, Math.PI / 2, 0, 0);
+      });
+      [0.95, -0.95].forEach(x => add(new T.CylinderGeometry(0.025, 0.025, 1.1, 10), metal, x, 0.23, 0, Math.PI / 2, 0, 0));
+      if (c.extras.includes('Number plate')) {
+        const plate = add(new T.CylinderGeometry(0.2, 0.2, 0.03, 32), [dark, std(0xffffff, {map: numTex(c.num), roughness: 0.5}), dark], 1.02, 0.65, 0, 0, 0, -Math.PI / 2);
+      }
+      if (c.extras.includes('LED headlight')) {
+        box(0.03, 0.04, 0.9, std(0xfff1b0, {emissive: 0xffd45a, emissiveIntensity: 1.2}), 1.295, 0.42, 0);
+      }
+      if (c.extras.includes('Bluetooth speaker')) {
+        box(0.32, 0.22, 0.12, dark, -0.6, 0.55 + low, 0.47);
+        add(new T.CylinderGeometry(0.07, 0.07, 0.02, 24), metal, -0.6, 0.55 + low, 0.535, Math.PI / 2, 0, 0);
+      }
+      if (c.extras.includes('Shade canopy')) {
+        [[-0.98, 0.38], [-0.98, -0.38], [-0.25, 0.38], [-0.25, -0.38]].forEach(([x, z]) => box(0.05, 1.35, 0.05, dark, x, 1.5 + low / 2, z));
+        box(1.15, 0.05, 1.0, trim, -0.6, 2.18 + low / 2, 0);
+      }
+      kart.scale.setScalar(c.model === 'Kids' ? 0.8 : 1);
+      kart.position.x = 0.1;
+    };
+
+    // drag to turn; slow auto-turn until the visitor touches it
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let spin = !still, dragX = null, angle = -0.5, vis = true;
+    host.addEventListener('pointerdown', e => { dragX = e.clientX; spin = false; host.setPointerCapture(e.pointerId); });
+    host.addEventListener('pointermove', e => { if (dragX === null) return; angle += (e.clientX - dragX) * 0.012; dragX = e.clientX; });
+    host.addEventListener('pointerup', () => { dragX = null; });
+    host.addEventListener('pointercancel', () => { dragX = null; });
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    const sizer = new ResizeObserver(size); sizer.observe(host);
+    const seen = new IntersectionObserver(es => { vis = es[0].isIntersecting; }); seen.observe(host);
+    const loop = () => { requestAnimationFrame(loop); if (!vis) return; if (spin) angle += 0.006; kart.rotation.y = angle; renderer.render(scene, cam); };
+    loop();
+    return {update: build};
+  })();
+
   const OPTS = {
     model: [{v:'Classic', d:'Our everyday street kart'}, {v:'Kids', d:'Smaller, slower, ages 6–12'}, {v:'Racer', d:'Low seat, sporty stance'}],
     wood: [{v:'Natural pine', c:'#d9b07a'}, {v:'Honey', c:'#c8915a'}, {v:'Walnut', c:'#7a4a24'}, {v:'Charcoal', c:'#3a3330'}],
@@ -832,9 +945,10 @@ body[data-page=staff] #staffHome{display:inline-flex}
     $('speaker').style.display = c.extras.includes('Bluetooth speaker') ? '' : 'none';
     $('numplate').style.display = c.extras.includes('Number plate') ? '' : 'none';
     $('numtxt').textContent = c.num;
-    document.querySelector('.preview svg').setAttribute('viewBox', c.model === 'Kids' ? '-40 -20 600 340' : '0 0 520 300');
+    $('kart2d').setAttribute('viewBox', c.model === 'Kids' ? '-40 -20 600 340' : '0 0 520 300');
     $('col').setAttribute('d', c.model === 'Racer' ? 'M330 196 390 130' : 'M330 196 380 100');
     $('sumModel').textContent = `${c.model} · ${c.wood} · No. ${c.num}`;
+    if (k3) k3.update(c, {wood: col('wood', c.wood), seat: col('seat', c.seat), trim: col('trim', c.trim)});
   };
   $('custom').addEventListener('input', draw);
   $('custom').addEventListener('change', draw);
