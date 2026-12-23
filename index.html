@@ -511,7 +511,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
         <fieldset class="opt" id="f-battery"><legend>Battery <span class="req">required</span></legend><div class="choices" id="o-battery"></div><p class="fmsg" id="m-battery" role="alert"></p></fieldset>
         <fieldset class="opt"><legend>Throttle</legend><div class="choices" id="o-throttle"></div></fieldset>
         <fieldset class="opt woodonly"><legend>Tyres</legend><p class="small hint2">Pick how many of each. Most karts take 4.</p><div class="qtys" id="o-tyres"></div></fieldset>
-        <fieldset class="opt"><legend>Colour</legend><div class="choices"><label><input type="checkbox" id="colourOn"><span class="c"><span>Custom colour<small>Leave unticked to keep the colours as pictured</small><span class="pr">R300</span></span></span></label></div><p class="small" id="crazyColour" hidden style="margin:10px 0 0">Tell Thapelo which colour you want in the notes at checkout.</p></fieldset>
+        <fieldset class="opt"><legend>Colour</legend><div class="choices"><label><input type="checkbox" id="colourOn"><span class="c"><span>Custom colour<span class="pr">R300</span></span></span></label></div><p class="small" id="crazyColour" hidden style="margin:10px 0 0">Tell Thapelo which colour you want in the notes at checkout.</p></fieldset>
         <fieldset class="opt woodonly colouronly"><legend>Wood finish</legend><div class="choices" id="o-wood"></div></fieldset>
         <fieldset class="opt woodonly colouronly"><legend>Cushion colour</legend><div class="choices" id="o-seat"></div></fieldset>
         <fieldset class="opt woodonly colouronly"><legend>Steering board colour</legend><div class="choices" id="o-trim"></div></fieldset>
@@ -981,7 +981,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
       {v:'Crazy Kart', shape:'crazy', img:'img/crazy.jpg', p:1000, size:'Medium',
         def:{power:'', battery:'', throttle:'', q:{t15:0, t25:0, led:0, spk:0}}}
     ],
-    power: [{v:'250 W motor', p:1400}, {v:'350 W motor', p:1800}, {v:'2 × 350 W motors', p:2300}, {v:'2 × 500 W motors', p:3100}],
+    power: [{v:'250 W motor', p:1400}, {v:'350 W motor', p:1800}, {v:'2 × 350 W motors', p:2300, noCrazy:true}, {v:'2 × 500 W motors', p:3100, noCrazy:true}],
     battery: [{v:'36 V + charger', p:1200}, {v:'48 V + charger', p:2300}],
     throttle: [{v:'Thumb throttle', p:250}, {v:'Foot throttle', p:700}],
     wood: [{v:'Natural pine', c:'#d9b07a'}, {v:'Honey', c:'#c8915a'}, {v:'Walnut', c:'#7a4a24'}, {v:'Charcoal', c:'#3a3330', t:'#625955'}],
@@ -1164,6 +1164,9 @@ body[data-page=staff] #staffHome{display:inline-flex}
     document.querySelectorAll('input[name=extras]').forEach(i => {
       if (i.value === 'Shade canopy') { i.disabled = m.shape === 'crazy'; if (i.disabled) i.checked = false; }
     });
+    // the Crazy Kart takes a single motor only
+    OPTS.power.forEach(o => { const i = document.querySelector(`input[name=power][value="${o.v}"]`), off = !!o.noCrazy && m.shape === 'crazy';
+      i.closest('label').hidden = off; i.disabled = off; if (off) { i.checked = false; i.dataset.was = ''; } });
   };
   document.querySelectorAll('input[name=model]').forEach(i => i.addEventListener('change', onModel));
   $('colourOn').addEventListener('change', () => {
