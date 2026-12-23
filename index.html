@@ -198,6 +198,8 @@ footer b{color:var(--ink)}
 .choices.models .pr{font-size:16px}
 .nw{white-space:nowrap}
 .hint2{margin:-4px 0 10px}
+.req{font:600 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);background:var(--alt);padding:4px 7px;vertical-align:middle;margin-left:6px}
+.opt.bad .choices .c{border-color:#d93025}
 .lockrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:-8px 0 18px;background:var(--alt);border:2px dashed var(--line)}
 .lockrow small{display:block;color:var(--soft);font-size:13px}
 .lk{display:flex;align-items:center;gap:8px;color:var(--blue);font-size:18px}
@@ -505,8 +507,8 @@ body[data-page=staff] #staffHome{display:inline-flex}
         <p class="small" id="crazyNote" hidden>The Crazy Kart comes as shown: red steel frame with a black bucket seat. Add extras below.</p>
         <div class="lockrow" id="lockrow"><span><b>Structure</b><small>Always included, can't be removed</small></span><span class="lk"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><b id="lockprice">R0</b></span></div>
         <p class="small hint2">Now add the parts you want. Tap a chosen option again to remove it.</p>
-        <fieldset class="opt"><legend>Motor power</legend><div class="choices" id="o-power"></div></fieldset>
-        <fieldset class="opt"><legend>Battery</legend><div class="choices" id="o-battery"></div></fieldset>
+        <fieldset class="opt" id="f-power"><legend>Motor power <span class="req">required</span></legend><div class="choices" id="o-power"></div><p class="fmsg" id="m-power" role="alert"></p></fieldset>
+        <fieldset class="opt" id="f-battery"><legend>Battery <span class="req">required</span></legend><div class="choices" id="o-battery"></div><p class="fmsg" id="m-battery" role="alert"></p></fieldset>
         <fieldset class="opt"><legend>Throttle</legend><div class="choices" id="o-throttle"></div></fieldset>
         <fieldset class="opt woodonly"><legend>Tyres</legend><p class="small hint2">Pick how many of each. Most karts take 4.</p><div class="qtys" id="o-tyres"></div></fieldset>
         <fieldset class="opt woodonly"><legend>Wood finish</legend><p class="small hint2">Keep the colours as pictured, or choose your own. Custom colours add R300 once.</p><div class="choices" id="o-wood"></div></fieldset>
@@ -1188,10 +1190,24 @@ body[data-page=staff] #staffHome{display:inline-flex}
       spin && `Spin prize: ${spin.prize} (${spin.code})`
     ].filter(Boolean).map(l => l === '-' ? '' : l).join('\n');
   };
+  // A motor and a battery are required before checkout.
+  const partsMissing = () => [['power', 'Choose a motor to continue.'], ['battery', 'Choose a battery to continue.']].filter(([k]) => !val(k));
+  let partsTouched = false;
+  const markParts = focus => {
+    const miss = partsMissing();
+    ['power', 'battery'].forEach(k => {
+      const hit = miss.find(x => x[0] === k);
+      $('f-' + k).classList.toggle('bad', !!hit);
+      $('m-' + k).textContent = hit ? hit[1] : '';
+    });
+    if (focus && miss.length) $('f-' + miss[0][0]).scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+    return !miss.length;
+  };
+  $('custom').addEventListener('change', () => { if (partsTouched) markParts(false); });
   // Name and phone are required before the order can be sent or copied.
   let touched = false;
   const problems = () => {
-    const out = [];
+    const out = partsMissing().map(([k, msg]) => ['p-' + k, msg]);
     if ($('cname').value.trim().length < 2) out.push(['cname', 'Please enter your name.']);
     const digits = $('cphone').value.replace(/\D/g, '');
     if (!digits) out.push(['cphone', 'Please enter your phone number.']);
@@ -1206,7 +1222,8 @@ body[data-page=staff] #staffHome{display:inline-flex}
       $(id).setAttribute('aria-invalid', !!hit);
       $('m-' + id).textContent = hit ? hit[1] : '';
     });
-    if (focus && p.length) { const f = $(p[0][0]); f.scrollIntoView({block: 'center'}); f.focus({preventScroll: true}); }
+    const f0 = p.find(x => !x[0].startsWith('p-'));
+    if (focus && f0) { const f = $(f0[0]); f.scrollIntoView({block: 'center'}); f.focus({preventScroll: true}); }
     return !p.length;
   };
   const guard = e => {
@@ -1229,7 +1246,9 @@ body[data-page=staff] #staffHome{display:inline-flex}
     if (touched) mark(false);
   };
   $('custom').addEventListener('submit', e => {
-    e.preventDefault(); $('custom').hidden = true; $('checkout').hidden = false;
+    e.preventDefault();
+    partsTouched = true; if (!markParts(true)) return;
+    $('custom').hidden = true; $('checkout').hidden = false;
     $('st1').classList.remove('on'); $('st2').classList.add('on'); refresh(); window.scrollTo(0, 0);
   });
   $('backStep').addEventListener('click', () => {
