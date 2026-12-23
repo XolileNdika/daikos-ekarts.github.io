@@ -171,14 +171,53 @@ footer b{color:var(--ink)}
 .bgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);padding-block:40px 80px;align-items:start}
 @media(max-width:900px){.bgrid{grid-template-columns:1fr}}
 .preview{position:sticky;top:86px;background:var(--alt);padding:20px}
-@media(max-width:900px){.preview{position:sticky;top:66px;z-index:6;padding:6px 10px 8px;box-shadow:0 6px 14px #0002}.preview:has(#kart3d:not([hidden])) #kart3d{aspect-ratio:auto;height:min(28vh,250px)}.preview .sum{font-size:14px;margin-top:2px}.preview .sum .muted{display:none}#kart3d .hint{bottom:2px;font-size:12px}}
-@media(max-width:900px){.preview:not(:has(#kart3d:not([hidden]))){position:static}}
+@media(max-width:900px){.preview:not(:has(#kartArt:not([hidden]),#kartPhoto:not([hidden]))){position:static}}
 .preview svg{width:100%;height:auto;display:block}
 #kart3d{position:relative;aspect-ratio:4/3;touch-action:pan-y;cursor:grab;user-select:none}
 #kart3d:active{cursor:grabbing}
 #kart3d canvas{display:block;width:100%!important;height:100%!important}
 #kart3d .hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:var(--soft);background:var(--bg);padding:3px 10px;border-radius:999px;pointer-events:none;white-space:nowrap}
-.preview .sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:600}
+.preview .sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:600}
+.total{font-weight:600;color:var(--soft)}
+.total b{font:italic 400 30px Anton,Impact,sans-serif;letter-spacing:.03em;color:var(--blue);margin-left:6px;display:inline-block;transition:transform .2s}
+.total b.bump{transform:scale(1.12)}
+.breakdown{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:15px;display:grid;gap:4px}
+.breakdown li{display:flex;justify-content:space-between;gap:12px}
+.breakdown li span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.breakdown li.off span:last-child{color:#1e8e3e}
+.breakdown li.ask span:last-child{color:var(--soft);font-weight:500}
+.pnote{margin:8px 0 0}
+.choices .c .pr{display:block;font-size:13px;font-weight:700;color:var(--blue);margin-top:2px}
+.choices .c .pr.inc{color:var(--soft);font-weight:600}
+.choices.models{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choices.models label{display:block}
+.choices.models .c{flex-direction:column;align-items:stretch;gap:0;padding:0;height:100%}
+.choices.models .c img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.choices.models .c>span{padding:10px 12px 12px}
+.choices.models .c b{display:block;font-size:17px}
+.choices.models .pr{font-size:16px}
+.nw{white-space:nowrap}
+.hint2{margin:-4px 0 10px}
+.lockrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:-8px 0 18px;background:var(--alt);border:2px dashed var(--line)}
+.lockrow small{display:block;color:var(--soft);font-size:13px}
+.lk{display:flex;align-items:center;gap:8px;color:var(--blue);font-size:18px}
+.qtys{display:grid;gap:8px}
+.qrow{display:grid;grid-template-columns:1fr auto 86px;align-items:center;gap:12px;padding:8px 12px;border:2px solid var(--line);background:var(--bg)}
+.qrow.on{border-color:var(--blue)}
+.qn{font-weight:600}.qn small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.qs{display:flex;align-items:center;gap:6px}
+.qs button{width:40px;height:40px;border:2px solid var(--line);background:var(--alt);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.qs button:disabled{opacity:.35;cursor:not-allowed}
+.qs output{min-width:24px;text-align:center;font-weight:700;font-size:18px}
+.qt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue)}
+@media(max-width:420px){.qrow{grid-template-columns:1fr auto;}.qt{grid-column:1/-1;text-align:left;margin-top:-4px}}
+.choices input:disabled+.c{opacity:.4;cursor:not-allowed}
+@media(max-width:560px){.choices.models{grid-template-columns:1fr}.choices.models .c{flex-direction:row}.choices.models .c img{width:104px;height:auto;align-self:stretch}}
+#kartPhoto{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}
+#kartArt{width:100%;height:auto;max-height:520px;object-fit:contain;display:block}
+.specs{margin:6px 0 0;font-size:14px;color:var(--soft);font-weight:600}
+@media(max-width:900px){.preview{position:sticky;top:66px;z-index:6;padding:6px 10px 8px;box-shadow:0 6px 14px #0002}.preview:has(#kart3d:not([hidden])) #kart3d,#kartPhoto,#kartArt{aspect-ratio:auto;height:min(30vh,260px)}.preview .specs{display:none}.preview .sum{font-size:14px;margin-top:2px}#shop .preview .sum{flex-wrap:nowrap;align-items:center}#sumModel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.preview .breakdown,.preview .pnote{display:none}.total b{font-size:24px}#kart3d .hint{bottom:2px;font-size:12px}}
+.otot{font:italic 400 28px Anton,Impact,sans-serif;letter-spacing:.03em;color:var(--blue)}
 .opt{border:0;margin:0 0 26px;padding:0}
 .opt legend{font:italic 400 22px Anton,Impact,sans-serif;margin-bottom:10px;padding:0}
 .choices{display:flex;flex-wrap:wrap;gap:10px}
@@ -434,6 +473,8 @@ body[data-page=staff] #staffHome{display:inline-flex}
   <div class="wrap bgrid">
     <div class="preview" aria-label="Kart preview">
       <div id="kart3d" hidden><span class="hint">Drag to turn your kart</span></div>
+      <canvas id="kartArt" width="690" height="870" role="img" aria-label="Drawing of your kart"></canvas>
+      <img id="kartPhoto" hidden alt="">
       <svg id="kart2d" viewBox="0 0 520 300" role="img" aria-label="Preview of your kart">
         <ellipse cx="260" cy="268" rx="230" ry="12" fill="#0002"/>
         <g id="canopy"><rect x="118" y="38" width="10" height="110" fill="#222"/><rect x="250" y="38" width="10" height="70" fill="#222"/><path d="M96 30h190l-12 16H108z" id="canopyTop" fill="#1747d6"/></g>
@@ -452,15 +493,26 @@ body[data-page=staff] #staffHome{display:inline-flex}
         <g fill="#111"><circle cx="100" cy="240" r="30"/><circle cx="420" cy="240" r="30"/></g>
         <g fill="#9aa3b5"><circle cx="100" cy="240" r="11"/><circle cx="420" cy="240" r="11"/></g>
       </svg>
-      <div class="sum"><span id="sumModel">Classic</span><span class="muted">Price: quoted on WhatsApp</span></div>
+      <div class="sum"><span id="sumModel">Classic</span><span class="total">Total <b id="ktotal">R0</b></span></div>
+      <p class="specs" id="kspecs"></p>
+      <ul class="breakdown" id="kbreak" aria-label="Price breakdown"></ul>
+      <p class="small pnote">Structure plus the parts you pick. Extras marked “ask for price” are quoted by Thapelo on WhatsApp.</p>
     </div>
 
     <div>
       <form id="custom">
-        <fieldset class="opt"><legend>Model</legend><div class="choices" id="o-model"></div></fieldset>
-        <fieldset class="opt"><legend>Wood finish</legend><div class="choices" id="o-wood"></div></fieldset>
-        <fieldset class="opt"><legend>Seat colour</legend><div class="choices" id="o-seat"></div></fieldset>
-        <fieldset class="opt"><legend>Trim colour</legend><div class="choices" id="o-trim"></div></fieldset>
+        <fieldset class="opt"><legend>Choose your kart</legend><div class="choices models" id="o-model"></div></fieldset>
+        <p class="small" id="crazyNote" hidden>The Crazy Kart comes as shown: red steel frame with a black bucket seat. Add extras below.</p>
+        <div class="lockrow" id="lockrow"><span><b>Structure</b><small>Always included, can't be removed</small></span><span class="lk"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><b id="lockprice">R0</b></span></div>
+        <p class="small hint2">Now add the parts you want. Tap a chosen option again to remove it.</p>
+        <fieldset class="opt"><legend>Motor power</legend><div class="choices" id="o-power"></div></fieldset>
+        <fieldset class="opt"><legend>Battery</legend><div class="choices" id="o-battery"></div></fieldset>
+        <fieldset class="opt"><legend>Throttle</legend><div class="choices" id="o-throttle"></div></fieldset>
+        <fieldset class="opt woodonly"><legend>Tyres</legend><p class="small hint2">Pick how many of each. Most karts take 4.</p><div class="qtys" id="o-tyres"></div></fieldset>
+        <fieldset class="opt woodonly"><legend>Wood finish</legend><p class="small hint2">Keep the colours as pictured, or choose your own. Custom colours add R300 once.</p><div class="choices" id="o-wood"></div></fieldset>
+        <fieldset class="opt woodonly"><legend>Cushion colour</legend><div class="choices" id="o-seat"></div></fieldset>
+        <fieldset class="opt woodonly"><legend>Steering board colour</legend><div class="choices" id="o-trim"></div></fieldset>
+        <fieldset class="opt"><legend>Lights &amp; sound</legend><div class="qtys" id="o-addons"></div></fieldset>
         <fieldset class="opt"><legend>Extras</legend><div class="choices" id="o-extras"></div></fieldset>
         <div class="row2">
           <div class="field"><label for="num">Kart number (1–99)</label><input type="number" id="num" min="1" max="99" value="5"></div>
@@ -554,7 +606,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
 
 <footer>
   <div class="wrap">
-    <span><b>Daikos Electric Karts</b> · a company of Apexio Innovations</span>
+    <span><b>Daikos Electric Karts</b> · a company of Apexio Innovations · DaikosEkarts.co.za</span>
     <span>More than just a ride. It's an experience.</span>
     <span>Website designed by Blynd Vsual Dzigns · BVD Studios</span>
   </div>
@@ -582,7 +634,6 @@ body[data-page=staff] #staffHome{display:inline-flex}
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
   const WA = '27664296071';
@@ -860,7 +911,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
       const wood = std(0xffffff, {map: woodTex(colors.wood)}), seat = std(colors.seat, {roughness: 0.6}), trim = std(colors.trim, {roughness: 0.5});
       const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); m.castShadow = m.receiveShadow = true; kart.add(m); return m; };
       const box = (w, h, d, mat, x, y, z) => add(new T.BoxGeometry(w, h, d), mat, x, y, z);
-      const racer = c.model === 'Racer', low = racer ? -0.1 : 0;
+      const racer = c.shape === 'large', low = racer ? -0.1 : 0;
       // chassis: two side rails, cross beams and the front foot board
       [-0.42, 0.42].forEach(z => { box(2.5, 0.12, 0.14, wood, 0, 0.34, z); box(2.5, 0.035, 0.02, trim, 0, 0.34, z + Math.sign(z) * 0.08); });
       [-1.05, -0.3, 0.45].forEach(x => box(0.14, 0.1, 0.98, wood, x, 0.33, 0));
@@ -887,7 +938,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
       if (c.extras.includes('Number plate')) {
         const plate = add(new T.CylinderGeometry(0.2, 0.2, 0.03, 32), [dark, std(0xffffff, {map: numTex(c.num), roughness: 0.5}), dark], 1.02, 0.65, 0, 0, 0, -Math.PI / 2);
       }
-      if (c.extras.includes('LED headlight')) {
+      if (c.extras.includes('LED lights')) {
         box(0.03, 0.04, 0.9, std(0xfff1b0, {emissive: 0xffd45a, emissiveIntensity: 1.2}), 1.295, 0.42, 0);
       }
       if (c.extras.includes('Bluetooth speaker')) {
@@ -898,7 +949,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
         [[-0.98, 0.38], [-0.98, -0.38], [-0.25, 0.38], [-0.25, -0.38]].forEach(([x, z]) => box(0.05, 1.35, 0.05, dark, x, 1.5 + low / 2, z));
         box(1.15, 0.05, 1.0, trim, -0.6, 2.18 + low / 2, 0);
       }
-      kart.scale.setScalar(c.model === 'Kids' ? 0.8 : 1);
+      kart.scale.setScalar(c.shape === 'small' ? 0.8 : 1);
       kart.position.x = 0.1;
     };
 
@@ -918,38 +969,204 @@ body[data-page=staff] #staffHome{display:inline-flex}
   })();
 
   const OPTS = {
-    model: [{v:'Classic', d:'Our everyday street kart'}, {v:'Kids', d:'Smaller, slower, ages 6–12'}, {v:'Racer', d:'Low seat, sporty stance'}],
-    wood: [{v:'Natural pine', c:'#d9b07a'}, {v:'Honey', c:'#c8915a'}, {v:'Walnut', c:'#7a4a24'}, {v:'Charcoal', c:'#3a3330'}],
-    seat: [{v:'Black', c:'#0b0d12'}, {v:'Blue', c:'#1747d6'}, {v:'Brown', c:'#6b3f1d'}, {v:'White', c:'#f2f2f2'}],
-    trim: [{v:'Daikos blue', c:'#1747d6'}, {v:'Black', c:'#0b0d12'}, {v:'White', c:'#ffffff'}, {v:'Brown', c:'#8b5a2b'}],
-    extras: [{v:'Shade canopy'}, {v:'LED headlight'}, {v:'Bluetooth speaker'}, {v:'Number plate'}]
+    // Real prices from Daikos (rand). A kart = its structure + the parts the customer picks.
+    model: [
+      {v:'Small Kart (Kids Go Kart)', shape:'small', img:'img/small.jpg', p:1000, size:'Small',
+        def:{power:'', battery:'', throttle:'', q:{t15:0, t25:0, led:0, spk:0}}},
+      {v:'Large Kart', shape:'large', img:'img/large.jpg', p:1350, size:'Large',
+        def:{power:'', battery:'', throttle:'', q:{t15:0, t25:0, led:0, spk:0}}},
+      {v:'Crazy Kart', shape:'crazy', img:'img/crazy.jpg', p:1000, size:'Medium',
+        def:{power:'', battery:'', throttle:'', q:{t15:0, t25:0, led:0, spk:0}}}
+    ],
+    power: [{v:'250 W motor', p:1400}, {v:'350 W motor', p:1800}, {v:'2 × 350 W motors', p:2300}, {v:'2 × 500 W motors', p:3100}],
+    battery: [{v:'36 V + charger', p:1200}, {v:'48 V + charger', p:2300}],
+    throttle: [{v:'Thumb throttle', p:250}, {v:'Foot throttle', p:700}],
+    wood: [{v:'Natural pine', c:'#d9b07a'}, {v:'Honey', c:'#c8915a'}, {v:'Walnut', c:'#7a4a24'}, {v:'Charcoal', c:'#3a3330', t:'#625955'}],
+    seat: [{v:'Purple', c:'#a77bb5'}, {v:'Black', c:'#0b0d12', t:'#4a4d55'}, {v:'Blue', c:'#1747d6'}, {v:'Brown', c:'#6b3f1d'}, {v:'White', c:'#f2f2f2'}],
+    trim: [{v:'Grey', c:'#8d9199'}, {v:'Daikos blue', c:'#1747d6', t:'#3f6cf0'}, {v:'Black', c:'#0b0d12', t:'#45484f'}, {v:'White', c:'#ffffff'}, {v:'Brown', c:'#8b5a2b'}],
+    extras: [{v:'Number plate'}, {v:'Shade canopy'}]
   };
-  const defaults = {model:'Classic', wood:'Honey', seat:'Black', trim:'Daikos blue', extras:['LED headlight','Number plate']};
-  const build = (key, multi) => $('o-' + key).innerHTML = OPTS[key].map(o => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${key}" value="${o.v}" ${(multi ? defaults[key].includes(o.v) : defaults[key] === o.v) ? 'checked' : ''}><span class="c">${o.c ? `<i class="sw" style="background:${o.c}"></i>` : ''}<span>${o.v}${o.d ? `<small>${o.d}</small>` : ''}</span></span></label>`).join('');
-  build('model'); build('wood'); build('seat'); build('trim'); build('extras', true);
+  // parts sold by quantity
+  const QTY = [
+    {id:'t15', v:'15 cm pneumatic tyre', p:500, max:4, box:'o-tyres'},
+    {id:'t25', v:'25 cm tyre', p:950, max:4, box:'o-tyres'},
+    {id:'led', v:'LED light', p:300, max:4, box:'o-addons'},
+    {id:'spk', v:'Bluetooth speaker', p:250, max:2, box:'o-addons'}
+  ];
+  const COLOUR_P = 300, LOOK = {wood:'Walnut', seat:'Purple', trim:'Grey'};   // the colours in the drawing are included
+  const qty = {t15:2, t25:2, led:1, spk:1};
+  const rand = n => 'R' + Math.round(n).toLocaleString('en-ZA').replace(/[\s,]/g, '\u00a0');
+  const priceTag = (key, o) => o.p ? `<span class="pr">${rand(o.p)}</span>` : key === 'extras' ? '<span class="pr inc">Ask for price</span>' : '';
+  const defaults = Object.assign({model:'Large Kart', extras:[]}, LOOK, OPTS.model[1].def);
+  const build = (key, multi) => $('o-' + key).innerHTML = OPTS[key].map(o => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${key}" value="${o.v}" ${(multi ? defaults[key].includes(o.v) : defaults[key] === o.v) ? 'checked' : ''}><span class="c">${o.c ? `<i class="sw" style="background:${o.c}"></i>` : ''}<span>${o.v}${o.d ? `<small>${o.d}</small>` : ''}${priceTag(key, o)}</span></span></label>`).join('');
+  $('o-model').innerHTML = OPTS.model.map(m => `<label><input type="radio" name="model" value="${m.v}" ${defaults.model === m.v ? 'checked' : ''}><span class="c"><img src="${m.img}" alt="${m.v}" loading="lazy"><span><b>${m.v.replace(/ \((.*)\)$/, ' <span class="nw">($1)</span>')}</b><small>${m.size} kart</small><small>Structure price</small><span class="pr">${rand(m.p)}</span></span></span></label>`).join('');
+  ['power', 'battery', 'throttle', 'wood', 'seat', 'trim'].forEach(k => build(k)); build('extras', true);
+  Object.assign(qty, OPTS.model[1].def.q);
+  QTY.forEach(q => {
+    const row = document.createElement('div'); row.className = 'qrow'; row.id = 'row-' + q.id;
+    row.innerHTML = `<span class="qn">${q.v}<small>${rand(q.p)} each</small></span><span class="qs"><button type="button" data-q="${q.id}" data-d="-1" aria-label="One less ${q.v}">&minus;</button><output id="q-${q.id}" aria-live="polite">0</output><button type="button" data-q="${q.id}" data-d="1" aria-label="One more ${q.v}">+</button></span><span class="qt" id="qt-${q.id}">R0</span>`;
+    $(q.box).appendChild(row);
+  });
+  const syncQty = () => QTY.forEach(q => {
+    const n = qty[q.id]; $('q-' + q.id).value = n; $('q-' + q.id).textContent = n;
+    $('qt-' + q.id).textContent = n ? rand(n * q.p) : '—';
+    $('row-' + q.id).classList.toggle('on', n > 0);
+    const [minus, plus] = $('row-' + q.id).querySelectorAll('button'); minus.disabled = n <= 0; plus.disabled = n >= q.max;
+  });
+  document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+    const q = QTY.find(x => x.id === b.dataset.q); qty[q.id] = Math.max(0, Math.min(q.max, qty[q.id] + +b.dataset.d)); syncQty(); draw();
+  }));
+  syncQty();
 
   const val = k => (document.querySelector(`input[name=${k}]:checked`) || {}).value;
   const col = (k, v) => OPTS[k].find(o => o.v === v).c;
+  const tc = (k, v) => { const o = OPTS[k].find(o => o.v === v); return o.t || o.c; };   // colour used to tint the drawing
+
+  /* ---------- kart drawing: each part of the illustration is a layer we recolour or resize ---------- */
+  const art = (() => {
+    const cv = $('kartArt'), g = cv.getContext('2d'), L = {}, names = ['body', 'wood', 'cush', 'board', 'wheel'];
+    let loaded = 0, pending = null;
+    names.forEach(n => { const i = new Image(); i.onload = () => { if (++loaded === names.length && pending) draw2(...pending); }; i.src = `img/kart-${n}.webp`; L[n] = i; });
+    const tints = {};
+    const tint = (n, colr) => {
+      const key = n + colr; if (tints[key]) return tints[key];
+      const img = L[n], c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = colr; x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+      return (tints[key] = c);
+    };
+    // wheel centres and radii in the drawing (the sprite is the front-left wheel, 41 x 55 radius)
+    const WH = [{x: 611, y: 582, rx: 34, ry: 41, far: true, pos: 'front'}, {x: 82, y: 500, rx: 29, ry: 46, pos: 'rear'}, {x: 311, y: 777, rx: 41, ry: 55, pos: 'front'}];
+    const wheel = (w, k) => {
+      const sp = L.wheel, sx = w.rx / 41 * k, sy = w.ry / 55 * k;
+      g.drawImage(sp, w.x - sp.width / 2 * sx, w.y - sp.height / 2 * sy, sp.width * sx, sp.height * sy);
+    };
+    const ink = '#15130f';
+    const post = (x1, y1, x2, y2) => { [[ink, 13], ['#3b3d43', 7]].forEach(([st, lw]) => { g.strokeStyle = st; g.lineWidth = lw; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }); };
+    const draw2 = (c, cols) => {
+      if (loaded < names.length) { pending = [c, cols]; return; }
+      const wk = c.wk || {front: 1, rear: 1}, k = Math.max(wk.front, wk.rear), sc = c.shape === 'small' ? 0.84 : 1;
+      const canopy = c.extras.includes('Shade canopy');
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      g.translate(cv.width * (1 - sc) / 2, cv.height * (1 - sc) - (k - 1) * 30); g.scale(sc, sc);
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      WH.filter(w => w.far).forEach(w => wheel(w, wk[w.pos]));
+      if (canopy) { post(48, 262, 48, 92); post(318, 192, 318, 22); }
+      g.drawImage(L.body, 0, 0);
+      g.drawImage(tint('wood', cols.wood), 0, 0);
+      g.drawImage(tint('cush', cols.seat), 0, 0);
+      g.drawImage(tint('board', cols.trim), 0, 0);
+      if (c.extras.includes('Number plate')) {
+        g.save(); g.translate(486, 468); g.rotate(-0.2);
+        g.font = 'italic 400 96px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = 9; g.strokeStyle = ink; g.strokeText(String(c.num), 0, 0); g.fillStyle = '#fff'; g.fillText(String(c.num), 0, 0);
+        g.restore();
+      }
+      if (c.extras.includes('Bluetooth speaker')) {
+        g.save(); g.translate(318, 556); g.rotate(-0.36);
+        g.fillStyle = '#2a2b30'; g.strokeStyle = ink; g.lineWidth = 4;
+        g.beginPath(); g.rect(-34, -24, 68, 48); g.fill(); g.stroke();
+        g.fillStyle = '#55585f'; g.beginPath(); g.arc(-10, 0, 13, 0, 7); g.fill(); g.stroke();
+        g.beginPath(); g.arc(18, -8, 5, 0, 7); g.fill(); g.stroke();
+        g.restore();
+      }
+      if (c.extras.includes('LED lights')) {
+        [[442, 792], [655, 658]].forEach(([x, y]) => {
+          const rg = g.createRadialGradient(x, y, 2, x, y, 46); rg.addColorStop(0, 'rgba(255,236,140,.85)'); rg.addColorStop(1, 'rgba(255,236,140,0)');
+          g.fillStyle = rg; g.beginPath(); g.arc(x, y, 46, 0, 7); g.fill();
+          g.fillStyle = '#fff6c4'; g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 13, 9, -0.5, 0, 7); g.fill(); g.stroke();
+        });
+      }
+      WH.filter(w => !w.far).forEach(w => wheel(w, wk[w.pos]));
+      if (canopy) {
+        post(104, 520, 104, 262); post(416, 440, 416, 182);
+        const R = [[28, 88], [336, 10], [446, 176], [84, 268]];
+        g.fillStyle = cols.trim; g.strokeStyle = ink; g.lineWidth = 5;
+        g.beginPath(); R.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.stroke();
+        // front valance with a scalloped edge
+        g.fillStyle = cols.trim; g.beginPath(); g.moveTo(84, 268); g.lineTo(446, 176);
+        for (let i = 6; i > 0; i--) { const t = i / 6, t2 = (i - 1) / 6, x = 84 + 362 * t, y = 268 - 92 * t, x2 = 84 + 362 * t2, y2 = 268 - 92 * t2; if (i === 6) g.lineTo(x, y + 22); g.quadraticCurveTo((x + x2) / 2, (y + y2) / 2 + 40, x2, y2 + 22); }
+        g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(0,0,0,.22)'; g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 3;   // seams
+        [0.33, 0.66].forEach(t => { g.beginPath(); g.moveTo(28 + 308 * t, 88 - 78 * t); g.lineTo(84 + 362 * t, 268 - 92 * t); g.stroke(); });
+      }
+    };
+    return draw2;
+  })();
+  // Itemised price: structure + chosen parts (+ one custom-colour charge), less any "x% off a custom kart" spin prize.
+  const pick = (k, v) => OPTS[k].find(o => o.v === v) || {p: 0};
+  const priceOf = c => {
+    const lines = [[`${c.model} structure (included)`, c.m.p]];
+    if (c.power) lines.push([c.power, pick('power', c.power).p]);
+    if (c.battery) lines.push([`Battery ${c.battery}`, pick('battery', c.battery).p]);
+    if (c.throttle) lines.push([c.throttle, pick('throttle', c.throttle).p]);
+    QTY.forEach(q => { if (q.box === 'o-tyres' && !c.wooden) return; const n = c.q[q.id]; if (n) lines.push([`${n} × ${q.v}${n > 1 ? 's' : ''}`, n * q.p]); });
+    if (c.custom) lines.push(['Custom colours', COLOUR_P]);
+    c.extras.forEach(e => lines.push([e, 'Ask for price']));
+    let total = lines.reduce((t, l) => t + (typeof l[1] === 'number' ? l[1] : 0), 0);
+    const spin = store.get('dek-spin'), m = spin && /(\d+)% off a custom kart/i.exec(spin.prize);
+    if (m) { const off = Math.round(total * m[1] / 100); lines.push([`Spin prize: ${m[1]}% off`, -off]); total -= off; }
+    return {lines, total};
+  };
+  let lastTotal = null;
+  const showPrice = c => {
+    const {lines, total} = priceOf(c), list = $('kbreak');
+    list.textContent = '';
+    lines.forEach(([name, amt]) => {
+      const li = document.createElement('li'); if (amt < 0) li.className = 'off';
+      const a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = name; b.textContent = typeof amt === 'string' ? amt : (amt < 0 ? '−' : '') + rand(Math.abs(amt));
+      if (typeof amt === 'string') li.className = 'ask';
+      li.append(a, b); list.appendChild(li);
+    });
+    const t = $('ktotal'); t.textContent = rand(total);
+    if (lastTotal !== null && lastTotal !== total && !reduce) { t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump'); setTimeout(() => t.classList.remove('bump'), 220); }
+    lastTotal = total;
+  };
   const cfg = () => {
     let num = parseInt($('num').value, 10); if (!(num >= 1 && num <= 99)) num = 5;
-    return {model: val('model'), wood: val('wood'), seat: val('seat'), trim: val('trim'),
-      extras: [...document.querySelectorAll('input[name=extras]:checked')].map(i => i.value), num, use: $('use').value};
+    const m = OPTS.model.find(o => o.v === val('model')), wooden = m.shape !== 'crazy';
+    const c = {model: m.v, m, shape: m.shape, wooden, power: val('power'), battery: val('battery'), throttle: val('throttle'),
+      wood: val('wood'), seat: val('seat'), trim: val('trim'), q: Object.assign({}, qty), num, use: $('use').value,
+      extras: [...document.querySelectorAll('input[name=extras]:checked:not(:disabled)')].map(i => i.value)};
+    c.custom = wooden && (c.wood !== LOOK.wood || c.seat !== LOOK.seat || c.trim !== LOOK.trim);
+    // what the drawing shows: lights/speaker when at least one is chosen; front tyres small, back tyres big
+    c.show = c.extras.concat(c.q.led ? ['LED lights'] : [], c.q.spk ? ['Bluetooth speaker'] : []);
+    const S = 0.85, B = 1.25;
+    c.wk = {front: c.q.t15 ? S : c.q.t25 ? B : 1, rear: c.q.t25 ? B : c.q.t15 ? S : 1};
+    return c;
   };
   const draw = () => {
-    const c = cfg(), w = col('wood', c.wood);
-    ['w1','w2','w3'].forEach(id => $(id).setAttribute('fill', w));
-    $('seat').setAttribute('fill', col('seat', c.seat)); $('seatback').setAttribute('fill', col('seat', c.seat));
-    $('trim').setAttribute('fill', col('trim', c.trim)); $('canopyTop').setAttribute('fill', col('trim', c.trim));
-    $('canopy').style.display = c.extras.includes('Shade canopy') ? '' : 'none';
-    $('light').style.display = c.extras.includes('LED headlight') ? '' : 'none';
-    $('speaker').style.display = c.extras.includes('Bluetooth speaker') ? '' : 'none';
-    $('numplate').style.display = c.extras.includes('Number plate') ? '' : 'none';
-    $('numtxt').textContent = c.num;
-    $('kart2d').setAttribute('viewBox', c.model === 'Kids' ? '-40 -20 600 340' : '0 0 520 300');
-    $('col').setAttribute('d', c.model === 'Racer' ? 'M330 196 390 130' : 'M330 196 380 100');
-    $('sumModel').textContent = `${c.model} · ${c.wood} · No. ${c.num}`;
-    if (k3) k3.update(c, {wood: col('wood', c.wood), seat: col('seat', c.seat), trim: col('trim', c.trim)});
+    const c = cfg();
+    $('sumModel').textContent = c.wooden ? `${c.model} · ${c.wood} · No. ${c.num}` : `${c.model} · No. ${c.num}`;
+    $('kspecs').textContent = [c.power, c.battery && c.battery + ' battery', c.throttle].filter(Boolean).join(' · ') || 'Structure only. Add your motor, battery and parts.';
+    $('lockprice').textContent = rand(c.m.p);
+    document.querySelectorAll('.woodonly').forEach(f => f.hidden = !c.wooden);
+    $('crazyNote').hidden = c.wooden;
+    const ph = $('kartPhoto'); ph.hidden = c.wooden;
+    if (!c.wooden) { ph.src = c.m.img; ph.alt = c.model; }
+    $('kart2d').style.display = 'none'; $('kartArt').hidden = !c.wooden;
+    showPrice(c);
+    if (c.wooden) art(Object.assign({}, c, {extras: c.show}), {wood: tc('wood', c.wood), seat: tc('seat', c.seat), trim: tc('trim', c.trim)});
   };
+  // switching kart loads that kart's usual setup; the canopy only fits the wooden karts
+  const onModel = () => {
+    const m = OPTS.model.find(o => o.v === val('model')), d = m.def;
+    ['power', 'battery', 'throttle'].forEach(k => document.querySelectorAll(`input[name=${k}]`).forEach(i => { i.checked = i.value === d[k]; i.dataset.was = i.checked ? '1' : ''; }));
+    Object.assign(qty, d.q); syncQty();
+    document.querySelectorAll('input[name=extras]').forEach(i => {
+      if (i.value === 'Shade canopy') { i.disabled = m.shape === 'crazy'; if (i.disabled) i.checked = false; }
+    });
+  };
+  document.querySelectorAll('input[name=model]').forEach(i => i.addEventListener('change', onModel));
+  ['power', 'battery', 'throttle'].forEach(k => document.querySelectorAll(`input[name=${k}]`).forEach(i => {
+    i.addEventListener('click', () => {
+      if (i.dataset.was) { i.checked = false; i.dataset.was = ''; i.dispatchEvent(new Event('change', {bubbles: true})); }
+      else document.querySelectorAll(`input[name=${k}]`).forEach(o => { o.dataset.was = o === i ? '1' : ''; });
+    });
+  }));
   $('custom').addEventListener('input', draw);
   $('custom').addEventListener('change', draw);
 
@@ -957,8 +1174,13 @@ body[data-page=staff] #staffHome{display:inline-flex}
     const c = cfg(), spin = store.get('dek-spin');
     return [
       'DAIKOS KART ORDER',
-      `Model: ${c.model}`, `Wood finish: ${c.wood}`, `Seat: ${c.seat}`, `Trim: ${c.trim}`,
+      `Kart: ${c.model}`, `Motor: ${c.power || 'Not chosen'}`, `Battery: ${c.battery || 'Not chosen'}`, `Throttle: ${c.throttle || 'Not chosen'}`,
+      ...(c.wooden ? [`Tyres: ${[c.q.t15 && `${c.q.t15} × 15 cm`, c.q.t25 && `${c.q.t25} × 25 cm`].filter(Boolean).join(', ') || 'None'}`,
+        `Wood finish: ${c.wood}`, `Cushion: ${c.seat}`, `Steering board: ${c.trim}`] : []),
+      `LED lights: ${c.q.led}`, `Bluetooth speakers: ${c.q.spk}`,
       `Number: ${c.num}`, `Extras: ${c.extras.length ? c.extras.join(', ') : 'None'}`, `For: ${c.use}`,
+      '-', 'PRICE', ...priceOf(c).lines.map(([n, a]) => `${n}: ${typeof a === 'string' ? a : (a < 0 ? '-' : '') + rand(Math.abs(a))}`),
+      `TOTAL: ${rand(priceOf(c).total)}${c.extras.length ? ' + extras (ask for price)' : ''}`,
       '-', `Name: ${$('cname').value.trim()}`, `Phone: ${$('cphone').value.trim()}`,
       $('cemail').value.trim() && `Email: ${$('cemail').value.trim()}`,
       $('carea').value.trim() && `Area: ${$('carea').value.trim()}`,
