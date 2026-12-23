@@ -511,9 +511,10 @@ body[data-page=staff] #staffHome{display:inline-flex}
         <fieldset class="opt" id="f-battery"><legend>Battery <span class="req">required</span></legend><div class="choices" id="o-battery"></div><p class="fmsg" id="m-battery" role="alert"></p></fieldset>
         <fieldset class="opt"><legend>Throttle</legend><div class="choices" id="o-throttle"></div></fieldset>
         <fieldset class="opt woodonly"><legend>Tyres</legend><p class="small hint2">Pick how many of each. Most karts take 4.</p><div class="qtys" id="o-tyres"></div></fieldset>
-        <fieldset class="opt woodonly"><legend>Wood finish</legend><p class="small hint2">Keep the colours as pictured, or choose your own. Custom colours add R300 once.</p><div class="choices" id="o-wood"></div></fieldset>
-        <fieldset class="opt woodonly"><legend>Cushion colour</legend><div class="choices" id="o-seat"></div></fieldset>
-        <fieldset class="opt woodonly"><legend>Steering board colour</legend><div class="choices" id="o-trim"></div></fieldset>
+        <fieldset class="opt"><legend>Colour</legend><div class="choices"><label><input type="checkbox" id="colourOn"><span class="c"><span>Custom colour<small>Leave unticked to keep the colours as pictured</small><span class="pr">R300</span></span></span></label></div><p class="small" id="crazyColour" hidden style="margin:10px 0 0">Tell Thapelo which colour you want in the notes at checkout.</p></fieldset>
+        <fieldset class="opt woodonly colouronly"><legend>Wood finish</legend><div class="choices" id="o-wood"></div></fieldset>
+        <fieldset class="opt woodonly colouronly"><legend>Cushion colour</legend><div class="choices" id="o-seat"></div></fieldset>
+        <fieldset class="opt woodonly colouronly"><legend>Steering board colour</legend><div class="choices" id="o-trim"></div></fieldset>
         <fieldset class="opt"><legend>Lights &amp; sound</legend><div class="qtys" id="o-addons"></div></fieldset>
         <fieldset class="opt"><legend>Extras</legend><div class="choices" id="o-extras"></div></fieldset>
         <div class="row2">
@@ -995,7 +996,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
     {id:'led', v:'LED light', p:300, max:4, box:'o-addons'},
     {id:'spk', v:'Bluetooth speaker', p:250, max:2, box:'o-addons'}
   ];
-  const COLOUR_P = 300, LOOK = {wood:'Walnut', seat:'Purple', trim:'Grey'};   // the colours in the drawing are included
+  const COLOUR_P = 300, LOOK = {wood:'Walnut', seat:'Purple', trim:'Grey'};   // colours in the drawing; a custom colour is an R300 option
   const qty = {t15:2, t25:2, led:1, spk:1};
   const rand = n => 'R' + Math.round(n).toLocaleString('en-ZA').replace(/[\s,]/g, '\u00a0');
   const priceTag = (key, o) => o.p ? `<span class="pr">${rand(o.p)}</span>` : key === 'extras' ? '<span class="pr inc">Ask for price</span>' : '';
@@ -1105,7 +1106,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
     if (c.battery) lines.push([`Battery ${c.battery}`, pick('battery', c.battery).p]);
     if (c.throttle) lines.push([c.throttle, pick('throttle', c.throttle).p]);
     QTY.forEach(q => { if (q.box === 'o-tyres' && !c.wooden) return; const n = c.q[q.id]; if (n) lines.push([`${n} × ${q.v}${n > 1 ? 's' : ''}`, n * q.p]); });
-    if (c.custom) lines.push(['Custom colours', COLOUR_P]);
+    if (c.custom) lines.push(['Custom colour', COLOUR_P]);
     c.extras.forEach(e => lines.push([e, 'Ask for price']));
     let total = lines.reduce((t, l) => t + (typeof l[1] === 'number' ? l[1] : 0), 0);
     const spin = store.get('dek-spin'), m = spin && /(\d+)% off a custom kart/i.exec(spin.prize);
@@ -1133,7 +1134,7 @@ body[data-page=staff] #staffHome{display:inline-flex}
     const c = {model: m.v, m, shape: m.shape, wooden, power: val('power'), battery: val('battery'), throttle: val('throttle'),
       wood: val('wood'), seat: val('seat'), trim: val('trim'), q: Object.assign({}, qty), num, use: $('use').value,
       extras: [...document.querySelectorAll('input[name=extras]:checked:not(:disabled)')].map(i => i.value)};
-    c.custom = wooden && (c.wood !== LOOK.wood || c.seat !== LOOK.seat || c.trim !== LOOK.trim);
+    c.custom = $('colourOn').checked;
     // what the drawing shows: lights/speaker when at least one is chosen; front tyres small, back tyres big
     c.show = c.extras.concat(c.q.led ? ['LED lights'] : [], c.q.spk ? ['Bluetooth speaker'] : []);
     const S = 0.85, B = 1.25;
@@ -1146,6 +1147,8 @@ body[data-page=staff] #staffHome{display:inline-flex}
     $('kspecs').textContent = [c.power, c.battery && c.battery + ' battery', c.throttle].filter(Boolean).join(' · ') || 'Structure only. Add your motor, battery and parts.';
     $('lockprice').textContent = rand(c.m.p);
     document.querySelectorAll('.woodonly').forEach(f => f.hidden = !c.wooden);
+    document.querySelectorAll('.colouronly').forEach(f => f.hidden = !c.wooden || !c.custom);
+    $('crazyColour').hidden = c.wooden || !c.custom;
     $('crazyNote').hidden = c.wooden;
     const ph = $('kartPhoto'); ph.hidden = c.wooden;
     if (!c.wooden) { ph.src = c.m.img; ph.alt = c.model; }
@@ -1163,6 +1166,9 @@ body[data-page=staff] #staffHome{display:inline-flex}
     });
   };
   document.querySelectorAll('input[name=model]').forEach(i => i.addEventListener('change', onModel));
+  $('colourOn').addEventListener('change', () => {
+    if (!$('colourOn').checked) Object.entries(LOOK).forEach(([k, v]) => document.querySelectorAll(`input[name=${k}]`).forEach(i => { i.checked = i.value === v; }));
+  });
   ['power', 'battery', 'throttle'].forEach(k => document.querySelectorAll(`input[name=${k}]`).forEach(i => {
     i.addEventListener('click', () => {
       if (i.dataset.was) { i.checked = false; i.dataset.was = ''; i.dispatchEvent(new Event('change', {bubbles: true})); }
@@ -1178,7 +1184,8 @@ body[data-page=staff] #staffHome{display:inline-flex}
       'DAIKOS KART ORDER',
       `Kart: ${c.model}`, `Motor: ${c.power || 'Not chosen'}`, `Battery: ${c.battery || 'Not chosen'}`, `Throttle: ${c.throttle || 'Not chosen'}`,
       ...(c.wooden ? [`Tyres: ${[c.q.t15 && `${c.q.t15} × 15 cm`, c.q.t25 && `${c.q.t25} × 25 cm`].filter(Boolean).join(', ') || 'None'}`,
-        `Wood finish: ${c.wood}`, `Cushion: ${c.seat}`, `Steering board: ${c.trim}`] : []),
+        ...(c.custom ? [`Wood finish: ${c.wood}`, `Cushion: ${c.seat}`, `Steering board: ${c.trim}`] : [])] : []),
+      `Colour: ${c.custom ? (c.wooden ? 'Custom (R300)' : 'Custom (R300) – see notes') : 'As pictured'}`,
       `LED lights: ${c.q.led}`, `Bluetooth speakers: ${c.q.spk}`,
       `Number: ${c.num}`, `Extras: ${c.extras.length ? c.extras.join(', ') : 'None'}`, `For: ${c.use}`,
       '-', 'PRICE', ...priceOf(c).lines.map(([n, a]) => `${n}: ${typeof a === 'string' ? a : (a < 0 ? '-' : '') + rand(Math.abs(a))}`),
